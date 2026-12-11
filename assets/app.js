@@ -11,6 +11,7 @@ var $ = function(id){ return document.getElementById(id); };
 var money = function(n){ return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(Math.round(n)); };
 var money2 = function(n){ return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n); };
 var num = function(v,d){ var x = parseFloat(v); return isFinite(x) ? x : d; };
+var PRESET_FUN = { lean:{emo:'🥐',tag:'Lightly toasted'}, balanced:{emo:'🍓',tag:'Golden brown'}, comfortable:{emo:'🧁',tag:'Extra frosting'} };
 var LEVEL = ['gas','stopHotel','orlandoHotel','coolerMeals','restMeal','coolerMeal','snacks','tolls','parking','funPP','contingency'];
 var STRUCT = ['depart','daysEach','nights','travelers','vehicle','mpg','localMiles','miles','stop'];
 
@@ -118,6 +119,13 @@ function itinerary(s,m){
 
 /* ---------- render ---------- */
 var CAT_COLORS = { fuel:'--c1', hotelStop:'--c2', hotelOrl:'--c5', foodRest:'--c3', foodCool:'--c4', snacks:'--c8', tolls:'--c7', parking:'--c6', fun:'--c9', cont:'--c7' };
+function countdown(){
+  var g = parseD(T.game.date), t = new Date(); t = new Date(t.getFullYear(),t.getMonth(),t.getDate(),12);
+  var d = Math.round((g-t)/864e5);
+  if(d>0) return '<p><span class="countdown">🎉 '+d+' day'+(d===1?'':'s')+' until kickoff!</span></p>';
+  if(d===0) return '<p><span class="countdown">🎉 Game day! Let’s go!</span></p>';
+  return '';
+}
 function el(tag,attrs,html){ var e = document.createElement(tag); if(attrs) Object.keys(attrs).forEach(function(k){ e.setAttribute(k,attrs[k]); }); if(html!=null) e.innerHTML = html; return e; }
 function link(a){ return '<a href="'+a[1]+'" target="_blank" rel="noopener noreferrer">'+a[0]+'</a>'; }
 
@@ -126,7 +134,7 @@ function buildHeader(){
   $('subtitle').textContent = T.subtitle;
   document.title = T.title + ' \u00b7 Travel Agent';
   var g = T.game;
-  $('game').innerHTML = '<h2>The game</h2><dl><dt>Matchup</dt><dd>'+g.name+'</dd><dt>Date</dt><dd>'+g.dateLabel+'</dd><dt>Kickoff</dt><dd>'+g.time+'</dd><dt>Venue</dt><dd>'+g.venue+'</dd><dt>TV</dt><dd>'+g.tv+'</dd></dl><p class="small">Tickets are free for this plan. Sources (checked '+T.checked+'): '+g.sources.map(link).join(' \u00b7 ')+'</p>';
+  $('game').innerHTML = '<h2><span class="ico">🏈</span>The big game</h2><dl><dt>Matchup</dt><dd>'+g.name+'</dd><dt>Date</dt><dd>'+g.dateLabel+'</dd><dt>Kickoff</dt><dd>'+g.time+'</dd><dt>Venue</dt><dd>'+g.venue+'</dd><dt>TV</dt><dd>'+g.tv+'</dd></dl>'+countdown()+'<p class="small">Tickets are free for this plan. Sources (checked '+T.checked+'): '+g.sources.map(link).join(' \u00b7 ')+'</p>';
   if(ids.length>1){
     var sel = el('select',{'aria-label':'Choose trip'}); ids.forEach(function(i){ var o = el('option',{value:i},TRIPS[i].title); if(i===tripId) o.selected = true; sel.appendChild(o); });
     sel.onchange = function(){ location.search = '?trip='+sel.value; };
@@ -145,31 +153,31 @@ function buildInputs(){
   var vehOpts = T.vehicles.map(function(v){ return '<option value="'+v.id+'">'+v.name+(v.mpg?' (~'+v.mpg+' mpg)':'')+'</option>'; }).join('');
   var stopOpts = T.route.stops.map(function(v){ return '<option value="'+v.id+'">'+v.name+'</option>'; }).join('');
   var h = '';
-  h += '<h2>1. Trip shape</h2><div class="grid">';
+  h += '<h2><span class="ico">🚗</span>1. Trip shape</h2><div class="grid">';
   h += field('depart','Leave Tulsa on','date','required');
   h += field('travelers','Travelers','number','min="1" max="9" step="1" inputmode="numeric"');
   h += field('daysEach','Days on the road each way','select','<option value="1">1 day (non-stop)</option><option value="2">2 days (overnight stop)</option>');
   h += field('nights','Nights in Orlando','number','min="1" max="14" step="1" inputmode="numeric"');
   h += '</div><div id="shapeNote" class="banner" hidden></div>';
-  h += '<h2 style="margin-top:1.1rem">2. Car &amp; fuel</h2><div class="grid">';
+  h += '<h2 class="sec-h"><span class="ico">⛽</span>2. Car &amp; fuel</h2><div class="grid">';
   h += field('vehicle','Vehicle','select',vehOpts);
   h += field('mpg','Highway MPG (loaded)','number','min="5" max="80" step="0.5" inputmode="decimal"','Real-world, with luggage at 70+ mph');
   h += field('miles','Miles each way','number','min="100" max="3000" step="10" inputmode="numeric"','~1,150 shortest; ~1,190 planned route');
   h += field('localMiles','Local driving in Orlando (mi)','number','min="0" max="500" step="10" inputmode="numeric"','Hotel \u2194 stadium \u2194 fun');
   h += '<div class="f full"><label for="gas">Gas price per gallon (regular)</label><input id="gas" type="number" min="1" max="8" step="0.01" inputmode="decimal"><span class="hint">Route average estimate. State averages below.</span></div>';
   h += '</div><details class="est"><summary>Gas prices along the route (AAA, '+T.checked+')</summary><table><tr><th>State</th><th class="n">Regular, $/gal</th></tr>'+T.gasByState.map(function(r){ return '<tr><td>'+r[0]+'</td><td class="n">'+r[1].toFixed(2)+'</td></tr>'; }).join('')+'</table><p>'+T.gasNote+'</p><p>'+T.gasSources.map(link).join(' \u00b7 ')+'</p></details>';
-  h += '<h2 style="margin-top:1.1rem">3. Where to stay</h2><div class="grid">';
+  h += '<h2 class="sec-h"><span class="ico">🛏️</span>3. Where to stay</h2><div class="grid">';
   h += field('stop','Overnight stop','select',stopOpts);
   h += field('stopHotel','Stop hotel, per night','number','min="0" max="500" step="5" inputmode="numeric"','','stopHotel');
   h += field('orlandoHotel','Orlando hotel, per night','number','min="0" max="800" step="5" inputmode="numeric"','Near downtown / stadium','orlandoHotel');
   h += '</div><p id="stopWhy" class="small"></p>';
-  h += '<h2 style="margin-top:1.1rem">4. Food</h2><div class="grid">';
+  h += '<h2 class="sec-h"><span class="ico">🥪</span>4. Food (cooler vs. drive-thru)</h2><div class="grid">';
   h += '<div class="f full"><div class="row"><label for="coolerMeals">Meals per day from cooler / groceries</label><b id="coolerOut"></b></div><input id="coolerMeals" type="range" min="0" max="3" step="0.5"><span class="hint">0 = all restaurants, 3 = all from home. Everyone eats 3 meals a day.</span></div>';
   h += field('restMeal','Restaurant meal, per person','number','min="0" max="80" step="0.5" inputmode="decimal"','','restMeal');
   h += field('coolerMeal','Cooler meal, per person','number','min="0" max="40" step="0.25" inputmode="decimal"','','coolerMeal');
   h += field('snacks','Snacks & drinks, per person per day','number','min="0" max="40" step="0.5" inputmode="decimal"');
   h += '</div>';
-  h += '<h2 style="margin-top:1.1rem">5. Extras</h2><div class="grid">';
+  h += '<h2 class="sec-h"><span class="ico">✨</span>5. Extras &amp; sprinkles</h2><div class="grid">';
   h += field('tolls','Tolls, round trip','number','min="0" max="200" step="1" inputmode="numeric"','','tolls');
   h += field('parking','Game parking','number','min="0" max="200" step="1" inputmode="numeric"','','parking');
   h += field('funPP','Fun add-on, per person','number','min="0" max="500" step="5" inputmode="numeric"','One extra outing; $0 = skip','funPP');
@@ -178,9 +186,10 @@ function buildInputs(){
   $('inputs').innerHTML = h;
 }
 function buildPresets(){
-  var h = ''; Object.keys(T.presets).forEach(function(p){ h += '<button type="button" class="preset" data-p="'+p+'" aria-pressed="false"><b>'+T.presets[p].label+'</b><span id="pt-'+p+'"></span></button>'; });
+  var h = ''; Object.keys(T.presets).forEach(function(p){ var f = PRESET_FUN[p] || {emo:'',tag:''};
+    h += '<button type="button" class="preset" data-p="'+p+'" aria-pressed="false"><span class="emo" aria-hidden="true">'+f.emo+'</span><b>'+T.presets[p].label+'</b><span id="pt-'+p+'"></span><small>'+f.tag+'</small></button>'; });
   $('presets').innerHTML = h;
-  $('presets').addEventListener('click',function(e){ var b = e.target.closest('.preset'); if(!b) return; applyPreset(S,b.dataset.p); save(); syncInputs(); render(); });
+  $('presets').addEventListener('click',function(e){ var b = e.target.closest('.preset'); if(!b) return; applyPreset(S,b.dataset.p); save(); syncInputs(); render(); burst(b, true); });
 }
 var IDS = LEVEL.concat(STRUCT);
 function syncInputs(){
@@ -196,7 +205,7 @@ function render(){
   Object.keys(T.presets).forEach(function(p){ $('pt-'+p).textContent = money(presetTotal(p)); });
   var cur = null; Object.keys(T.presets).forEach(function(p){ if(LEVEL.every(function(k){ return +S[k] === T.presets[p][k]; })) cur = p; });
   document.querySelectorAll('.preset').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.p===cur)); });
-  $('presetNote').textContent = cur ? 'Using the '+T.presets[cur].label+' level. Change any number below to customize.' : 'Custom plan (edited from a preset).';
+  $('presetNote').textContent = cur ? T.presets[cur].label+' = '+(PRESET_FUN[cur]||{}).tag+'. Tweak any number below to make it your own.' : 'Custom recipe! You edited a preset. Tap one above to start over from it.';
   // total
   $('total').textContent = money(m.total); $('miniTotal').textContent = money(m.total);
   var perDay = m.total / m.days;
@@ -210,7 +219,7 @@ function render(){
   var allRestTotal = m.meals * (+S.restMeal||0);
   var saving = allRestTotal - (m.foodRest + m.foodCool);
   $('save').hidden = m.coolerMeals <= 0;
-  $('save').textContent = 'Bringing food for about '+Math.round(m.coolerMeals)+' of '+m.meals+' meals saves roughly '+money(Math.max(0,saving))+' compared with eating every meal at a restaurant.';
+  $('save').textContent = '🥪 Bringing food for about '+Math.round(m.coolerMeals)+' of '+m.meals+' meals saves roughly '+money(Math.max(0,saving))+' compared with eating every meal at a restaurant.';
   // itinerary
   $('days').innerHTML = it.days.map(function(d){
     return '<li><div class="d">'+fmtD(d.date)+' \u00b7 '+d.title+(d.tag==='GAME'?'<span class="tag">GAME DAY</span>':'')+'</div>'+d.lines.map(function(l){ return '<div class="t">'+l+'</div>'; }).join('')+'</li>';
@@ -222,6 +231,7 @@ function render(){
   sn.hidden = !msgs.length; sn.className = 'banner'; sn.innerHTML = msgs.join('<br>');
   var st = m.stop; $('stopWhy').innerHTML = '<b>'+st.name+':</b> '+st.why+' <i>'+st.hotel+'.</i>'; $('stopWhy').style.display = m.dEach===2 ? '' : 'none';
   $('coolerOut').textContent = (+S.coolerMeals).toFixed(1).replace('.0','')+' of 3';
+  celebrate();
 }
 function buildStatic(){
   $('tips').innerHTML = T.tips.map(function(t){ return '<li>'+t+'</li>'; }).join('');
@@ -229,6 +239,39 @@ function buildStatic(){
     + Object.keys(T.fields).map(function(k){ var f = T.fields[k]; return f.src.length ? '<li>'+f.name+': '+f.src.map(link).join(' \u00b7 ')+'</li>' : '<li>'+f.name+': planning assumption (no source).</li>'; }).join('')
     + '<li>Gas: '+T.gasSources.map(link).join(' \u00b7 ')+'</li><li>Game: '+T.game.sources.map(link).join(' \u00b7 ')+'</li>';
 }
+/* ---------- sprinkle burst ---------- */
+var COLORS = ['#ff6fae','#ffc531','#4fc3f7','#8be08b','#b388ff','#ff9f43','#fff'];
+var reduceMotion = false; try{ reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+function burst(el, big){
+  if(reduceMotion) return;
+  var box = $('burst'); if(!box) return;
+  var r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : {left:innerWidth/2,top:innerHeight/2,width:0,height:0};
+  var cx = r.left + r.width/2, cy = r.top + r.height/2, n = big ? 26 : 14;
+  for(var i=0;i<n;i++){
+    var s = document.createElement('i'); s.style.left = cx+'px'; s.style.top = cy+'px'; s.style.background = COLORS[i%COLORS.length];
+    box.appendChild(s);
+    var ang = Math.random()*Math.PI*2, dist = (big?70:45) + Math.random()*(big?110:60), dx = Math.cos(ang)*dist, dy = Math.sin(ang)*dist + 40, rot = (Math.random()*720-360);
+    (function(s){
+      if(s.animate){ s.animate([{transform:'translate(-50%,-50%) rotate(0deg)',opacity:1},{transform:'translate(calc(-50% + '+dx+'px), calc(-50% + '+(dy-30)+'px)) rotate('+(rot/2)+'deg)',opacity:1,offset:.6},{transform:'translate(calc(-50% + '+dx*1.15+'px), calc(-50% + '+(dy+70)+'px)) rotate('+rot+'deg)',opacity:0}],{duration:800+Math.random()*300,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish = function(){ s.remove(); }; }
+      else setTimeout(function(){ s.remove(); }, 1100);
+    })(s);
+  }
+  setTimeout(function(){ while(box.firstChild) box.removeChild(box.firstChild); }, 1600);
+}
+var lastTotal = null, celebTimer = null;
+function celebrate(){
+  var t = $('total').textContent;
+  if(lastTotal !== null && t !== lastTotal){
+    var card = $('toaster'); card.classList.remove('popping','jumping'); void card.offsetWidth; card.classList.add('popping','jumping');
+    clearTimeout(celebTimer);
+    celebTimer = setTimeout(function(){
+    var mini = $('minibar'); var vis = mini && getComputedStyle(mini).display !== 'none' && $('total').getBoundingClientRect().top < 0;
+    burst(vis ? $('miniTotal') : $('total'), false);
+    }, 450);
+  }
+  lastTotal = t;
+}
+
 /* ---------- wire up ---------- */
 buildHeader(); buildInputs(); buildPresets(); buildStatic(); syncInputs();
 $('inputs').addEventListener('input',function(e){
@@ -238,7 +281,7 @@ $('inputs').addEventListener('input',function(e){
   readInputs(); if(id==='vehicle'){ S.mpg = +$('mpg').value; }
   save(); render();
 });
-$('reset').addEventListener('click',function(){ if(confirm('Reset this plan to the default Balanced plan?')){ try{ localStorage.removeItem(KEY); }catch(e){} S = freshState(); syncInputs(); render(); } });
+$('reset').addEventListener('click',function(){ if(confirm('Reset this plan to the default Balanced plan?')){ try{ localStorage.removeItem(KEY); }catch(e){} S = freshState(); syncInputs(); render(); burst($('reset'), true); } });
 $('copy').addEventListener('click',function(){
   var m = model(S), t = T.title+' budget: '+money(m.total)+' ('+m.trav+' travelers)\n'+m.cats.filter(function(c){return c.v>0.5;}).map(function(c){ return c.n+': '+money(c.v); }).join('\n');
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ $('copy').textContent = 'Copied'; setTimeout(function(){ $('copy').textContent = 'Copy summary'; },1500); }).catch(function(){ prompt('Copy this summary:',t); });
