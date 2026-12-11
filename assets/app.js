@@ -243,6 +243,7 @@ function render(){
   $('save').hidden = m.coolerMeals <= 0;
   $('save').textContent = '🥪 Bringing food for about '+Math.round(m.coolerMeals)+' of '+m.meals+' meals saves roughly '+money(Math.max(0,saving))+' compared with eating every meal at a restaurant.';
   // itinerary
+  try{ if(window.TravelWeather) window.TravelWeather.update(it, m, S); }catch(e){}
   $('days').innerHTML = it.days.map(function(d){
     return '<li><div class="d">'+fmtD(d.date)+' \u00b7 '+d.title+(d.tag==='GAME'?'<span class="tag">GAME DAY</span>':'')+'</div>'+d.lines.map(function(l){ return '<div class="t">'+l+'</div>'; }).join('')+'</li>';
   }).join('');
