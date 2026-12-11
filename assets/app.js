@@ -177,7 +177,7 @@ function buildInputs(){
   h += field('coolerMeal','Cooler meal, per person','number','min="0" max="40" step="0.25" inputmode="decimal"','','coolerMeal');
   h += field('snacks','Snacks & drinks, per person per day','number','min="0" max="40" step="0.5" inputmode="decimal"');
   h += '</div>';
-  h += '<h2 class="sec-h"><span class="ico">✨</span>5. Extras &amp; sprinkles</h2><div class="grid">';
+  h += '<h2 class="sec-h">5. Extras</h2><div class="grid">';
   h += field('tolls','Tolls, round trip','number','min="0" max="200" step="1" inputmode="numeric"','','tolls');
   h += field('parking','Game parking','number','min="0" max="200" step="1" inputmode="numeric"','','parking');
   h += field('funPP','Fun add-on, per person','number','min="0" max="500" step="5" inputmode="numeric"','One extra outing; $0 = skip','funPP');
@@ -205,7 +205,7 @@ function render(){
   Object.keys(T.presets).forEach(function(p){ $('pt-'+p).textContent = money(presetTotal(p)); });
   var cur = null; Object.keys(T.presets).forEach(function(p){ if(LEVEL.every(function(k){ return +S[k] === T.presets[p][k]; })) cur = p; });
   document.querySelectorAll('.preset').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.p===cur)); });
-  $('presetNote').textContent = cur ? T.presets[cur].label+' = '+(PRESET_FUN[cur]||{}).tag+'. Tweak any number below to make it your own.' : 'Custom recipe! You edited a preset. Tap one above to start over from it.';
+  $('presetNote').textContent = cur ? T.presets[cur].label+' = '+(PRESET_FUN[cur]||{}).tag+'. Tweak any number below to make it your own.' : 'Custom plan: you edited a preset. Tap one above to start from it again.';
   // total
   $('total').textContent = money(m.total); $('miniTotal').textContent = money(m.total);
   var perDay = m.total / m.days;
@@ -240,7 +240,7 @@ function buildStatic(){
     + '<li>Gas: '+T.gasSources.map(link).join(' \u00b7 ')+'</li><li>Game: '+T.game.sources.map(link).join(' \u00b7 ')+'</li>';
 }
 /* ---------- sprinkle burst ---------- */
-var COLORS = ['#ff6fae','#ffc531','#4fc3f7','#8be08b','#b388ff','#ff9f43','#fff'];
+var COLORS = ['#ff7300','#d9c39a','#8c857a','#efe0c6','#ff9a47','#b9b1a4'];
 var reduceMotion = false; try{ reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
 function burst(el, big){
   if(reduceMotion) return;
