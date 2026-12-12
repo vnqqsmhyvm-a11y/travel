@@ -5,7 +5,7 @@ window.TRIPS = window.TRIPS || {};
 window.TRIPS['popbowl-2026'] = {
   id: 'popbowl-2026',
   title: 'Pop-Tarts Bowl 2026',
-  subtitle: 'Tulsa \u2192 Orlando road trip \u00b7 free game tickets, everything else paid',
+  subtitle: 'Tulsa \u2192 Orlando road trip \u00b7 free game tickets, a Magic Kingdom day, everything else paid',
   checked: '2026-12-11',
   origin: 'Tulsa, OK',
   destination: 'Orlando, FL',
@@ -21,7 +21,8 @@ window.TRIPS['popbowl-2026'] = {
     ]
   },
   defaults: {
-    depart: '2026-12-27', daysEach: 2, nights: 2, travelers: 4,
+    v: 2, depart: '2026-12-26', daysEach: 2, nights: 3, travelers: 4,
+    mkOn: true, mkTicket: 214, mkKids9: 0, mkLL: false, mkPark: 35,
     vehicle: 'crossover', mpg: 26, localMiles: 60, miles: 1207, routeChoice: 'coast', stop: 'hattiesburg', preset: 'balanced'
   },
   vehicles: [
@@ -43,7 +44,7 @@ window.TRIPS['popbowl-2026'] = {
           hotel: 'Estimate: decent chain hotels about $80\u2013$145/night in late Dec 2026' }
       ],
       gas: { lean: 3.06, balanced: 3.16, comfortable: 3.36 },
-      stopHotel: { lean: 80, balanced: 105, comfortable: 145 },
+      stopHotel: { lean: 80, balanced: 120, comfortable: 145 },
       tolls: { lean: 16, balanced: 24, comfortable: 40 },
       day2Stops: [
         'Mississippi Gulf Coast: US-98 meets the coast near Gulfport. For a beach view, detour a few minutes south to Beach Boulevard (US-90), the Gulf Coast Scenic Byway along the sand in Gulfport and Biloxi. Biloxi Beach is free and open 24/7.',
@@ -60,7 +61,7 @@ window.TRIPS['popbowl-2026'] = {
         ['Florida\u2019s Turnpike toll rates, effective Aug 14, 2026 (PDF)', 'https://floridasturnpike.com/wp-content/uploads/2026/08/Central-Florida-08-14-2026.pdf'],
         ['TollGuru: Florida toll roads 2026 (CFX plazas $0.25\u2013$3+)', 'https://tollguru.com/florida-toll-roads-bridges-express-lanes-expressways-sunpass']
       ],
-      hotelEst: 'Estimate: Hattiesburg chain hotels in late Dec 2026. La Quinta I-59 ran about $94\u2013$106/night (Brek/Expedia, incl. taxes) and Hampton Inn about $104 on Trip.com, with Saturday nights around $140\u2013$145. Budget motels list from about $43\u2013$74 but with weaker reviews. Presets: Lean $80, Balanced $105, Comfortable $145 per night.',
+      hotelEst: 'Estimate: Hattiesburg chain hotels in late Dec 2026. La Quinta I-59 ran about $94\u2013$106/night (Brek/Expedia, incl. taxes) and Hampton Inn about $104 on Trip.com, with Saturday nights around $140\u2013$145. This plan sleeps there on Saturday Dec 26 and Wednesday Dec 30, so Balanced uses $120 (an average of the two). Budget motels list from about $43\u2013$74 but with weaker reviews. Presets: Lean $80, Balanced $120, Comfortable $145 per night.',
       hotelSrc: [['Brek: La Quinta Hattiesburg prices, late Dec 2026', 'https://www.brek.com/ai/prices/stay/64738e65a1d24283bbcee309?view=saved&checkin=2026-12-26&checkout=2027-01-02'], ['Trip.com: Hattiesburg hotels', 'https://us.trip.com/hotels/hattiesburg-hotels-list-26019/'], ['Brek: Hampton Inn Hattiesburg', 'https://www.brek.com/stay/64739182a1d24283bbd0b17c-hampton-inn-by-hilton-hattiesburg-120-plaza-drive-hattiesburg-ms-39402-us']]
     },
     {
@@ -95,9 +96,9 @@ window.TRIPS['popbowl-2026'] = {
     ['OSRM / OpenStreetMap routing (checked 2026-12-11)', 'https://project-osrm.org/']
   ],
   presets: {
-    lean:        { label: 'Lean',         orlandoHotel: 100, coolerMeals: 2,   restMeal: 9,  coolerMeal: 3.00, snacks: 2,  parking: 15, funPP: 0,  contingency: 5 },
-    balanced:    { label: 'Balanced',    orlandoHotel: 145, coolerMeals: 1.5, restMeal: 13, coolerMeal: 3.75, snacks: 4, parking: 35, funPP: 25, contingency: 8 },
-    comfortable: { label: 'Comfortable', orlandoHotel: 195, coolerMeals: 1,   restMeal: 19, coolerMeal: 5.00, snacks: 6, parking: 60, funPP: 60, contingency: 10 }
+    lean:        { label: 'Lean',         orlandoHotel: 100, coolerMeals: 2,   restMeal: 9,  coolerMeal: 3.00, snacks: 2,  parking: 15, funPP: 0,  contingency: 5, mkGroceries: 10, mkParkFood: 6 },
+    balanced:    { label: 'Balanced',    orlandoHotel: 145, coolerMeals: 1.5, restMeal: 13, coolerMeal: 3.75, snacks: 4, parking: 35, funPP: 25, contingency: 8, mkGroceries: 8, mkParkFood: 19 },
+    comfortable: { label: 'Comfortable', orlandoHotel: 195, coolerMeals: 1,   restMeal: 19, coolerMeal: 5.00, snacks: 6, parking: 60, funPP: 60, contingency: 10, mkGroceries: 5, mkParkFood: 39 }
   },
   gasSources: [
     ['AAA state averages, Dec 11, 2026', 'https://gasprices.aaa.com/state-gas-price-averages/'],
@@ -111,10 +112,105 @@ window.TRIPS['popbowl-2026'] = {
     parking: { name: 'Game parking (per car)', unit: '$', est: 'Estimate: official stadium lots are sold through Ticketmaster and run about $40\u2013$70 (often sold out); private lots about 0.5 mi away were listed for roughly $25\u2013$45; downtown garages about $10\u2013$20 with the free City of Orlando game-day shuttle.', src: [['Pop-Tarts Bowl: parking and free shuttle', 'https://poptartsbowl.com/game-day/parking/'], ['Prked: Dec 29 lots', 'https://prked.com/pop-tarts-bowl-parking-camping-world-stadium-12-29-2026'], ['ParkWhiz: Dec 29 lots', 'https://www.parkwhiz.com/camping-world-stadium-parking/pop-tarts-bowl-1789906/']] },
     coolerMeal: { name: 'Cooler / grocery meal', unit: '$/person/meal', est: 'Estimate based on USDA food plans for food at home (October 2026): about $2.80/meal on the Thrifty plan up to about $3.50\u2013$4/meal on the Low-Cost plan, plus a little extra for travel-friendly items.', src: [['USDA monthly cost of food reports (Oct 2026)', 'https://www.fna.usda.gov/research/cnpp/usda-food-plans/cost-food-monthly-reports']] },
     restMeal: { name: 'Restaurant meal', unit: '$/person/meal', est: 'Planning assumption, not a quoted price: roughly $9 (fast food) to $13 (fast-casual / diner) to $19+ (sit-down) per person per meal, averaged over breakfast, lunch and dinner.', src: [] },
-    funPP: { name: 'Fun add-on day', unit: '$/person', est: 'Placeholder allowance, not a researched price: for something like a museum, mini-golf or a lake-side day. A theme park day would cost much more than the Comfortable level.', src: [] }
+    funPP: { name: 'Fun add-on day', unit: '$/person', est: 'Placeholder allowance, not a researched price: for souvenirs or something like a museum or mini-golf. The Magic Kingdom day has its own lines in the budget.', src: [] },
+    mkTicket: { name: 'Magic Kingdom ticket (per person, before tax)', unit: '$/person', est: 'Disney\u2019s 1-day Magic Kingdom price for Mon Dec 28, 2026 is $214 for ages 10 and up, before 6.5% Orange County sales tax ($227.91 each with tax). This is a date-based peak price, a quote from Disney\u2019s own calendar as reported by fan sites, not a charge until you check out.', src: [['Disney Tourist Blog: Christmas 2026 prices (Nov 20, 2026)', 'https://www.disneytouristblog.com/disney-world-raises-christmas-2026-ticket-prices-debuts-new-3-park-deal/'], ['RopeDrop: Disney ticket calendar, captured Dec 12, 2026', 'https://ropedropplanner.com/wdw/ticket-prices']] },
+    mkPark: { name: 'Magic Kingdom parking', unit: '$', est: 'Official: standard parking is $35 per day for a car, tax included, paid at the Transportation and Ticket Center lot. Free only for Disney Resort hotel guests.', src: [['Walt Disney World: Parking (official)', 'https://disneyworld.disney.go.com/guest-services/parking/']] },
+    mkGroceries: { name: 'Packed food for the Disney day', unit: '$/person', est: 'Planning assumption: grocery-store sandwiches, fruit, bars and drinks for one day, about $5\u2013$10 per person depending on how much you pack. Not a quoted price.', src: [] },
+    mkParkFood: { name: 'Food bought in the park', unit: '$/person', est: 'Estimate from Disney menu prices of Nov 22, 2026 (burger about $14, chicken strips $11.99, kids\u2019 meal $9.49, Dole Whip cup $5.79, 6.5% tax): about $6 for a treat each, $19 for a shared counter dinner plus a treat, $39 for eating counter-service all day (a family of four is about $157 with tax).', src: [['Whistle While You Work: Disney World food prices (Nov 22, 2026 menus)', 'https://whistlewhileyouwork.com/guides/disney-world-food-prices/']] },
+    mkLL: { name: 'Lightning Lane Multi Pass (per person)', unit: '$/person', est: 'Dec 28 price at Magic Kingdom is $45 per person plus tax, an all-time high. Off by default: it is not needed for a frugal day.', src: [['WDW News Today: Multi Pass prices for Christmas and New Year\u2019s (Dec 7, 2026)', 'https://wdwnt.com/2026/12/walt-disney-world-lightning-lane-multi-passes-sit-at-all-time-high-for-christmas-and-new-years-eve/']] }
+  },
+  disney: {
+    date: '2026-12-28', dateLabel: 'Monday, December 28, 2026', checked: '2026-12-12',
+    taxRate: 0.065, childOff: 5, llPrice: 45,
+    hours: '9:00 AM\u201310:00 PM (reported; confirm in the My Disney Experience app)',
+    dayLines: [
+      'MAGIC KINGDOM DAY. Reported park hours 9 AM\u201310 PM. Eat breakfast first and be at the Disney parking lot (Transportation & Ticket Center) around 7:45\u20138:15 AM (our estimate), then ride the monorail or ferry so you are at the gate before opening.',
+      'Tickets are 1-day Magic Kingdom, bought ahead from Disney. Parking is $35 at the TTC. Bring a packed lunch, snacks and refillable water bottles in one bag no bigger than 24 x 15 x 18 in.',
+      'Do the big rides first (rope drop), take a sit-down break with your packed lunch around midday, and plan one shared counter-service dinner. Head back to the hotel early: the bowl game is the next afternoon.'
+    ],
+    ticket: {
+      price: 214, date: 'Mon Dec 28',
+      src: [
+        ['Disney Tourist Blog: Christmas 2026 prices, Magic Kingdom $214 (Nov 20, 2026)', 'https://www.disneytouristblog.com/disney-world-raises-christmas-2026-ticket-prices-debuts-new-3-park-deal/'],
+        ['WDW News Today: week-of-Christmas prices (Nov 20, 2026)', 'https://wdwnt.com/2026/11/walt-disney-world-raises-ticket-prices-but-adds-new-ticket-option-for-week-of-christmas-2026/'],
+        ['RopeDrop: Disney ticket calendar, Dec 28 listed at $214, captured Dec 12, 2026', 'https://ropedropplanner.com/wdw/ticket-prices'],
+        ['Disney World tickets (official; exact price shows at checkout)', 'https://disneyworld.disney.go.com/admission/tickets/']
+      ],
+      resellerSrc: [
+        ['RopeDrop: Undercover Tourist 1-day Magic Kingdom cost $3\u2013$4 more than Disney across 100 dates', 'https://ropedropplanner.com/wdw/ticket-prices'],
+        ['Whistle While You Work: Get Away Today and Undercover Tourist vs Disney (1-day is cheaper at Disney)', 'https://whistlewhileyouwork.com/guides/undercover-tourist-vs-get-away-today/'],
+        ['Get Away Today: adult tickets are ages 10+, child 3\u20139', 'https://www.getawaytoday.com/tickets/walt-disney-world-resort/disney-world-base-tickets']
+      ],
+      giftSrc: [['Stack the Magic: Disney gift card discounts (Target Circle Card 5%, Costco about 10% when stocked)', 'https://www.stackthemagic.com/discount-disney-gift-cards-costco-sams-club-bjs-target/']],
+      noReservation: [['Disney Food Blog: no park reservation needed for regular date-based tickets (updated May 27, 2026)', 'https://www.disneyfoodblog.com/disney-park-pass-theme-park-reservation-system-for-walt-disney-world/']]
+    },
+    addons: {
+      src: [
+        ['WDW News Today: Lightning Lane Multi Pass prices, Magic Kingdom $45 on Dec 28 (Dec 7, 2026)', 'https://wdwnt.com/2026/12/walt-disney-world-lightning-lane-multi-passes-sit-at-all-time-high-for-christmas-and-new-years-eve/'],
+        ['WDW News Today: Early Entry for resort guests starts 30 minutes before opening (Dec 4, 2026)', 'https://wdwnt.com/2026/12/magic-kingdom-extends-christmas-week-park-hours-with-up-to-2-extra-hours-daily/'],
+        ['Starlit Magic: Magic Kingdom 9 AM\u201310 PM on Dec 27\u201329, extended evening hours only at EPCOT on Dec 28 (updated Dec 5, 2026)', 'https://starlitmagic.com/news/disney-world-christmas-new-years-eve-2026-park-hours']
+      ]
+    },
+    parking: {
+      src: [
+        ['Walt Disney World: Parking (official; $35 standard, tax included)', 'https://disneyworld.disney.go.com/guest-services/parking/'],
+        ['planDisney (official): parking, TTC, monorail or ferry (Nov 10, 2026)', 'https://plandisney.disney.go.com/question/parking-magic-kingdom-647755/'],
+        ['Disney Tourist Blog: Disney Springs free-parking loophole closed (Jun 16, 2026)', 'https://www.disneytouristblog.com/disney-world-confirms-closing-of-free-parking-loophole-via-new-bus-boat-rules/'],
+        ['WDW Magazine: who can use free transportation from Disney Springs (Jul 20, 2026)', 'https://www.wdw-magazine.com/disney-springs-transportation/']
+      ]
+    },
+    bag: {
+      ok: [
+        'Backpacks, bags and soft coolers up to 24 x 15 x 18 in (with or without wheels). Everything is screened.',
+        'Your own food and non-alcoholic drinks: no glass, nothing that needs heating or refrigeration, nothing pungent. Tell security you have food.',
+        'Water bottles (no size limit is listed). Reusable ice packs or frozen water bottles keep lunch cold.',
+        'Phone chargers, sunscreen, hats, ponchos. Small lockers $10, large $12, jumbo $15 per day (jumbo at Magic Kingdom).'
+      ],
+      no: [
+        'Anything bigger than 24 x 15 x 18 in; loose ice or dry ice.',
+        'Glass containers (small baby-food jars are OK) and alcohol.',
+        'Folding chairs, selfie sticks and camera extension poles, wagons and stroller wagons.',
+        'Drones, scooters, skateboards, wheeled shoes, weapons, costumes for guests 14 and up.'
+      ],
+      src: [
+        ['Walt Disney World: Property rules (official)', 'https://disneyworld.disney.go.com/park-rules/'],
+        ['Walt Disney World: Can I bring my own food? (official FAQ)', 'https://disneyworld.disney.go.com/faq/parks/outside-food-and-drink/'],
+        ['Walt Disney World: Locker rentals (official)', 'https://disneyworld.disney.go.com/guest-services/locker-rentals/']
+      ]
+    },
+    food: {
+      plan: [
+        'Breakfast before you leave the hotel (a few bananas, bagels or cereal bars from a grocery store).',
+        'Pack: sandwiches or wraps, fruit, granola bars, crackers, nuts, a few treats, and frozen water bottles as ice packs, in a small soft cooler or the backpack.',
+        'Eat lunch from the bag on a bench in the shade. Outside food is for you to eat yourself; ask security if unsure.',
+        'Buy one fun meal: share a counter-service dinner (a cheeseburger is about $14, chicken strips $12, kids\u2019 meals $9.49) and a Dole Whip cup ($5.79 at Sunshine Tree Terrace) for the memory.'
+      ],
+      src: [
+        ['Whistle While You Work: Disney World food prices from Disney\u2019s menus, Nov 22, 2026 (family counter-service day about $157 with tax)', 'https://whistlewhileyouwork.com/guides/disney-world-food-prices/'],
+        ['Steps to Magic: free ice water and water fountains', 'https://stepstomagic.com/free-water-disney/'],
+        ['Disney Tourist Blog: 16 ways to save money at Disney World', 'https://www.disneytouristblog.com/save-money-disney-world-vacation/']
+      ]
+    },
+    crowd: {
+      text: 'Expect it to be packed. Dec 28 is in the Christmas to New Year stretch, one of the busiest weeks of the year, and Mondays are the busiest weekday in December. RopeDrop\u2019s model gives Monday Dec 28 an 8 out of 10 crowd score (a forecast pattern, not live data yet). December\u2019s average posted waits run about 40\u201350 minutes for TRON, Jungle Cruise and Seven Dwarfs Mine Train, and peaks reach 100+ minutes. Magic Kingdom 1-day tickets already sold out for Dec 25 and Dec 31; Dec 28 was still on sale on Dec 12.',
+      src: [
+        ['RopeDrop: Magic Kingdom in December 2026, crowds by day (data through Dec 11, 2026)', 'https://ropedropplanner.com/wdw/magic_kingdom/december'],
+        ['WDW News Today: Magic Kingdom 1-day tickets sold out for Christmas Day (Dec 7, 2026)', 'https://wdwnt.com/2026/12/1-day-magic-kingdom-park-hopper-tickets-sold-out-for-christmas-day-2026/']
+      ]
+    },
+    tricks: [
+      '<b>Buy the ticket from Disney, paid with discounted Disney gift cards.</b> Resellers do not discount 1-day tickets (Undercover Tourist ran $3\u2013$4 higher, Get Away Today about $10 higher with tax). A Target Circle Card takes 5% off Disney gift cards, about $45 on this ticket order (estimate); Costco is about 10% when stocked.',
+      '<b>Pack lunch, snacks and water.</b> A family counter-service day is about $157 with tax at Disney\u2019s menu prices; the packed plans in this budget land at roughly $65\u2013$110 for the family (estimate).',
+      '<b>Free ice water.</b> Ask for a cup of ice water at any quick-service counter that sells fountain drinks, or use the drinking fountains. Bottled water is about $4.25 each.',
+      '<b>Skip Lightning Lane.</b> Multi Pass is $45 each on Dec 28 ($180 plus tax for four). Go to the big rides first at opening and ride the rest later; use the free standby line.',
+      '<b>Share meals and use Mobile Order.</b> Adult entr\u00e9es usually feed two kids better than kids\u2019 meals do. Mobile Order is free in the app and saves line time, not money.',
+      '<b>Bring cheap ponchos and sunscreen.</b> A park poncho is reported at about $10\u2013$12; a dollar-store one is likely $1\u2013$3 (estimate). December is on the dry side, so this is only insurance.',
+      '<b>Skip the extras.</b> No Park Hopper, no stroller (a single stroller is $15 a day), no souvenirs beyond one planned treat. Free: the Christmas decorations, castle and parades.'
+    ]
   },
   tips: [
-    'Bring a cooler: breakfast food, sandwiches, fruit and snacks for the drive days. Ask for a room with a fridge or microwave in Orlando.',
+    'Bring a cooler: breakfast food, sandwiches, fruit and snacks for the drive days and the Magic Kingdom day. Ask for a room with a fridge or microwave in Orlando.',
+    'Leaving Sat Dec 26 gets you to Orlando Sunday evening, so Mon Dec 28 is a full Magic Kingdom day and Tue Dec 29 is the game.',
     'Park downtown and ride the free game-day shuttle instead of buying a stadium lot permit.',
     'Fill up in Oklahoma, Arkansas or Mississippi; Florida is the priciest stretch and nearly 40% of the miles.',
     'PikePass (Oklahoma) and SunPass (Florida) cost less than plate billing on the toll roads.',

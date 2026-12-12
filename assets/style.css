@@ -155,3 +155,27 @@ footer{color:var(--muted);font-size:.82rem;margin-top:1.5rem}
 .wx-strip{min-width:0;max-width:100%}
 .card:has(.wx){min-width:0}
 .layout>*{min-width:0}
+/* Magic Kingdom day */
+.chk{display:flex;align-items:flex-start;gap:.55rem;font-weight:600;cursor:pointer;margin:.2rem 0 .6rem}
+.chk input{width:1.15rem;height:1.15rem;margin-top:.15rem;accent-color:var(--accent-fill);flex:0 0 auto}
+.chk small{font-weight:400;color:var(--muted)}
+#mkFields.off{opacity:.5}
+.tag-mk{background:var(--charcoal);color:var(--bg)}
+.wx-chip.mk{border-color:var(--soft)}
+#disney .mk-lead{margin:.2rem 0 .5rem;color:var(--soft)}
+.mk-sum{display:grid;gap:.15rem;margin:.2rem 0 .8rem;max-width:26rem}
+.mk-sum div{display:flex;justify-content:space-between;gap:1rem;font-size:.92rem;border-bottom:1px dashed var(--line);padding:.15rem 0}
+.mk-sum .mk-tot{font-weight:700;border-bottom:0;border-top:2px solid var(--accent-fill);margin-top:.2rem;padding-top:.3rem}
+.mk-grid{display:grid;gap:.8rem;grid-template-columns:1fr}
+@media(min-width:900px){.mk-grid{grid-template-columns:1fr 1fr}}
+.mk-box{border:1.5px solid var(--line);border-radius:14px;background:var(--field);padding:.7rem .9rem;min-width:0}
+.mk-box h3,.mk-h3{margin:.1rem 0 .4rem;font-size:1.02rem;font-family:var(--head)}
+.mk-h3{margin-top:1rem}
+.mk-box p{margin:.35rem 0;font-size:.9rem}
+.mk-box ul{margin:.2rem 0 .3rem;padding-left:1.1rem;font-size:.9rem}
+.mk-box li{margin:.15rem 0}
+.mk-h{font-weight:700;margin:.5rem 0 .1rem;font-size:.82rem;letter-spacing:.03em;text-transform:uppercase;color:var(--soft)}
+.mk-src{color:var(--muted);font-size:.78rem;overflow-wrap:anywhere}
+.mk-tricks{padding-left:1.2rem;margin:.2rem 0 .8rem}
+.mk-tricks li{margin:.4rem 0;font-size:.92rem}
+#disney{overflow-wrap:anywhere}

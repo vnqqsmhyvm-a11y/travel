@@ -12,9 +12,10 @@ var money = function(n){ return new Intl.NumberFormat('en-US',{style:'currency',
 var money2 = function(n){ return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n); };
 var num = function(v,d){ var x = parseFloat(v); return isFinite(x) ? x : d; };
 var PRESET_FUN = { lean:{emo:'🥐',tag:'Lightly toasted'}, balanced:{emo:'🍓',tag:'Golden brown'}, comfortable:{emo:'🧁',tag:'Extra frosting'} };
-var LEVEL = ['orlandoHotel','coolerMeals','restMeal','coolerMeal','snacks','parking','funPP','contingency'];
+var LEVEL = ['orlandoHotel','coolerMeals','restMeal','coolerMeal','snacks','parking','funPP','contingency','mkGroceries','mkParkFood'];
 var ROUTE_LEVEL = ['gas','stopHotel','tolls'];
-var STRUCT = ['depart','daysEach','nights','travelers','vehicle','mpg','localMiles','miles','routeChoice','stop'];
+var STRUCT = ['depart','daysEach','nights','travelers','vehicle','mpg','localMiles','miles','routeChoice','stop','mkOn','mkTicket','mkKids9','mkLL','mkPark'];
+var CHECKS = { mkOn:1, mkLL:1 };
 
 /* ---------- state ---------- */
 function freshState(){
@@ -37,7 +38,18 @@ function switchRoute(s, id){
 var S;
 try{
   var raw = localStorage.getItem(KEY); S = raw ? Object.assign(freshState(), JSON.parse(raw)) : freshState();
-  if(raw){ var saved = JSON.parse(raw); if(!saved.routeChoice){ /* plan saved before the Gulf Coast route existed: move it to the new default route */ switchRoute(S, T.defaults.routeChoice); } }
+  if(raw){
+    var saved = JSON.parse(raw);
+    if(!saved.routeChoice){ /* plan saved before the Gulf Coast route existed: move it to the new default route */ switchRoute(S, T.defaults.routeChoice); }
+    var pr0 = T.presets[saved.preset] || T.presets.balanced;
+    LEVEL.forEach(function(k){ if(saved[k] === undefined) S[k] = pr0[k]; }); /* new budget lines: fill from the saved preset */
+    if(saved.v !== T.defaults.v){
+      /* plan saved before the Magic Kingdom day: move the old default dates (Dec 27, 2 nights) to the new default (Dec 26, 3 nights) */
+      if(saved.depart === '2026-12-27' && +saved.nights === 2){ S.depart = T.defaults.depart; S.nights = T.defaults.nights; }
+      if(+saved.stopHotel === 105 && saved.routeChoice === 'coast') S.stopHotel = routeObj('coast').stopHotel.balanced;
+      S.v = T.defaults.v;
+    }
+  }
 }catch(e){ S = freshState(); }
 if(!routeObj(S.routeChoice) || routeObj(S.routeChoice).id !== S.routeChoice) switchRoute(S, T.defaults.routeChoice);
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -59,22 +71,34 @@ function model(s){
   var mpg = Math.max(5, num(s.mpg,26));
   var T_days = dEach + (n-1) + dEach;
   var stopNights = (dEach-1)*2;
+  /* Magic Kingdom day: only counts when it falls on a full Orlando day (after arrival, before the drive home) */
+  var D = T.disney, depD = parseD(s.depart), arrD = addD(depD, dEach-1), outD = addD(arrD, n);
+  var mkOK = iso(parseD(D.date)) > iso(arrD) && iso(parseD(D.date)) < iso(outD);
+  var mkActive = !!s.mkOn && mkOK;
+  var foodDays = T_days - (mkActive ? 1 : 0);
   var tripMiles = miles*2 + Math.max(0,num(s.localMiles,0));
   var gal = tripMiles / mpg;
   var fuel = gal * num(s.gas,0);
   var tolls = num(s.tolls,0);
   var hotelStop = stopNights * num(s.stopHotel,0);
   var hotelOrl = n * num(s.orlandoHotel,0);
-  var meals = T_days * 3 * trav;
+  var meals = foodDays * 3 * trav;
   var cooler = Math.min(3, Math.max(0, num(s.coolerMeals,0)));
-  var coolerMeals = Math.min(meals, cooler * T_days * trav);
+  var coolerMeals = Math.min(meals, cooler * foodDays * trav);
   var restMeals = meals - coolerMeals;
   var foodRest = restMeals * num(s.restMeal,0);
   var foodCool = coolerMeals * num(s.coolerMeal,0) + (coolerMeals > 0 ? 20 : 0);
-  var snacks = T_days * trav * num(s.snacks,0);
+  var snacks = foodDays * trav * num(s.snacks,0);
   var parking = num(s.parking,0);
   var fun = trav * num(s.funPP,0);
-  var sub = fuel + tolls + hotelStop + hotelOrl + foodRest + foodCool + snacks + parking + fun;
+  var kids9 = Math.min(trav, Math.max(0, Math.round(num(s.mkKids9,0))));
+  var tixPre = mkActive ? Math.max(0, trav * num(s.mkTicket,0) - kids9 * D.childOff) : 0;
+  var tix = tixPre * (1 + D.taxRate);
+  var ll = mkActive && s.mkLL ? trav * D.llPrice * (1 + D.taxRate) : 0;
+  var mkPark = mkActive ? num(s.mkPark,0) : 0;
+  var mkFood = mkActive ? trav * (num(s.mkGroceries,0) + num(s.mkParkFood,0)) : 0;
+  var mkTotal = tix + ll + mkPark + mkFood;
+  var sub = fuel + tolls + hotelStop + hotelOrl + foodRest + foodCool + snacks + parking + fun + mkTotal;
   var cont = sub * (num(s.contingency,0)/100);
   var allRest = meals * num(s.restMeal,0);
   var cats = [
@@ -87,10 +111,14 @@ function model(s){
     { k:'tolls', n:'Tolls', v:tolls, w:'Round trip estimate' },
     { k:'parking', n:'Game parking', v:parking, w:'One car, game day' },
     { k:'fun', n:'Fun add-on', v:fun, w: trav+' \u00d7 '+money(num(s.funPP,0)) },
+    { k:'mkTix', n:'Magic Kingdom tickets', v:tix, w: trav+' \u00d7 '+money(num(s.mkTicket,0))+(kids9?' (\u2212'+money(kids9*D.childOff)+' child price est.)':'')+' + 6.5% tax' },
+    { k:'mkLL', n:'Lightning Lane Multi Pass', v:ll, w: trav+' \u00d7 '+money(D.llPrice)+' + tax' },
+    { k:'mkPark', n:'Magic Kingdom parking', v:mkPark, w:'One car, TTC lot (tax included)' },
+    { k:'mkFood', n:'Magic Kingdom day food', v:mkFood, w:'Packed food '+money(trav*num(s.mkGroceries,0))+' + in-park '+money(trav*num(s.mkParkFood,0)) },
     { k:'cont', n:'Buffer', v:cont, w: num(s.contingency,0)+'% of the above' }
   ];
   var total = sub + cont;
-  return { cats:cats, total:total, trav:trav, days:T_days, meals:meals, coolerMeals:coolerMeals, allRest:allRest, foodRest:foodRest, foodCool:foodCool, stop:stop, miles:miles, dEach:dEach, n:n, stopNights:stopNights };
+  return { cats:cats, total:total, mkActive:mkActive, mkOK:mkOK, mkTotal:mkTotal, tix:tix, ll:ll, mkPark:mkPark, mkFood:mkFood, foodDays:foodDays, trav:trav, days:T_days, meals:meals, coolerMeals:coolerMeals, allRest:allRest, foodRest:foodRest, foodCool:foodCool, stop:stop, miles:miles, dEach:dEach, n:n, stopNights:stopNights };
 }
 function presetTotal(p){ var s = Object.assign({}, S); LEVEL.forEach(function(k){ s[k] = T.presets[p][k]; }); var r = routeObj(S.routeChoice); ROUTE_LEVEL.forEach(function(k){ s[k] = r[k][p]; }); return model(s).total; }
 
@@ -117,11 +145,13 @@ function itinerary(s,m){
     push(addD(dep,1),'Drive day 2: '+stopName+' \u2192 Orlando',[driveLine(stopName,'Orlando',rest,7.5,true,h2)].concat(coast.length?['Optional coast stops:'].concat(coast):[]).concat(['Check in to the Orlando hotel.']));
   }
   for(var i=1;i<m.n;i++){
-    var day = addD(arr,i), lines = ['Orlando day (hotel night '+(i+1)+').'];
+    var day = addD(arr,i), lines = ['Orlando day (hotel night '+(i+1)+').'], isMk = m.mkActive && iso(day)===T.disney.date;
     if(iso(day)===gameISO) lines = ['GAME DAY: kickoff 5:30 PM ET at Camping World Stadium (free tickets). Park downtown and ride the free shuttle, or use a reserved lot. Gates/parking lots open ~12:30 PM.'];
-    push(day,'Orlando'+(iso(day)===gameISO?': Pop-Tarts Bowl':''),lines,iso(day)===gameISO?'GAME':'');
+    if(isMk) lines = T.disney.dayLines.slice();
+    push(day,'Orlando'+(iso(day)===gameISO?': Pop-Tarts Bowl':'')+(isMk?': Magic Kingdom day':''),lines,iso(day)===gameISO?'GAME':(isMk?'DISNEY':''));
   }
   if(iso(arr)===gameISO) out[d-1].lines.push('GAME DAY: kickoff 5:30 PM ET. Arrive with time to spare.'), out[d-1].tag='GAME';
+  if(m.mkActive && iso(addD(arr,1))===T.disney.date) out[d-1].lines.push('Magic Kingdom is tomorrow: pack the cooler tonight and plan an early start.');
   var back = checkout;
   if(d===1){
     push(back,'Drive: Orlando \u2192 Tulsa',[driveLine('Orlando','Tulsa',miles,6,false)]);
@@ -134,7 +164,7 @@ function itinerary(s,m){
 }
 
 /* ---------- render ---------- */
-var CAT_COLORS = { fuel:'--c1', hotelStop:'--c2', hotelOrl:'--c5', foodRest:'--c3', foodCool:'--c4', snacks:'--c8', tolls:'--c7', parking:'--c6', fun:'--c9', cont:'--c7' };
+var CAT_COLORS = { fuel:'--c1', hotelStop:'--c2', hotelOrl:'--c5', foodRest:'--c3', foodCool:'--c4', snacks:'--c8', tolls:'--c7', parking:'--c6', fun:'--c9', cont:'--c7', mkTix:'--c2', mkLL:'--c9', mkPark:'--c6', mkFood:'--c4' };
 function countdown(){
   var g = parseD(T.game.date), t = new Date(); t = new Date(t.getFullYear(),t.getMonth(),t.getDate(),12);
   var d = Math.round((g-t)/864e5);
@@ -202,9 +232,19 @@ function buildInputs(){
   h += '<h2 class="sec-h">5. Extras</h2><div class="grid">';
   h += field('tolls','Tolls, round trip','number','min="0" max="200" step="1" inputmode="numeric"','','tolls');
   h += field('parking','Game parking','number','min="0" max="200" step="1" inputmode="numeric"','','parking');
-  h += field('funPP','Fun add-on, per person','number','min="0" max="500" step="5" inputmode="numeric"','One extra outing; $0 = skip','funPP');
+  h += field('funPP','Fun add-on / souvenirs, per person','number','min="0" max="500" step="5" inputmode="numeric"','Souvenirs or one extra outing; $0 = skip. Disney has its own lines below.','funPP');
   h += field('contingency','Buffer for surprises (%)','number','min="0" max="30" step="1" inputmode="numeric"');
   h += '</div>';
+  h += '<h2 class="sec-h"><span class="ico">🏰</span>6. Magic Kingdom day ('+fmtD(parseD(T.disney.date))+')</h2>';
+  h += '<label class="chk" for="mkOn"><input id="mkOn" type="checkbox"><span>Spend a full day at Magic Kingdom <small>(turn off to remove every Disney line)</small></span></label>';
+  h += '<div class="grid" id="mkFields">';
+  h += field('mkTicket','Ticket, per person (before tax)','number','min="0" max="400" step="1" inputmode="numeric"','Ages 10+. Tax of 6.5% is added.','mkTicket');
+  h += field('mkKids9','Kids still age 9 that day','number','min="0" max="9" step="1" inputmode="numeric"','Ages 3\u20139 pay the child price, about $5 less (estimate). 0 = all adult price.');
+  h += field('mkPark','Parking at Magic Kingdom','number','min="0" max="100" step="1" inputmode="numeric"','','mkPark');
+  h += field('mkGroceries','Packed food, per person','number','min="0" max="60" step="0.5" inputmode="decimal"','','mkGroceries');
+  h += field('mkParkFood','Food bought in the park, per person','number','min="0" max="120" step="1" inputmode="numeric"','','mkParkFood');
+  h += '<div class="f"><label class="chk" for="mkLL"><input id="mkLL" type="checkbox"><span>Add Lightning Lane Multi Pass <small>(about $45 each, not recommended)</small></span></label>'+(T.fields.mkLL?'<details class="est"><summary>Estimate &amp; source</summary><p><b>Estimate.</b> '+T.fields.mkLL.est+' <i>(checked '+T.disney.checked+')</i></p><p>'+T.fields.mkLL.src.map(link).join(' \u00b7 ')+'</p></details>':'')+'</div>';
+  h += '</div><div id="mkNote" class="banner" hidden></div>';
   $('inputs').innerHTML = h;
 }
 function buildPresets(){
@@ -215,11 +255,11 @@ function buildPresets(){
 }
 var IDS = LEVEL.concat(ROUTE_LEVEL).concat(STRUCT);
 function syncInputs(){
-  IDS.forEach(function(k){ var e = $(k); if(e && document.activeElement!==e) e.value = S[k]; });
+  IDS.forEach(function(k){ var e = $(k); if(!e) return; if(CHECKS[k]){ e.checked = !!S[k]; return; } if(document.activeElement!==e) e.value = S[k]; });
   $('coolerOut').textContent = (+S.coolerMeals).toFixed(1).replace('.0','')+' of 3';
 }
 function readInputs(){
-  IDS.forEach(function(k){ var e = $(k); if(!e) return; S[k] = (e.type==='number'||e.type==='range') ? (e.value===''?'':+e.value) : e.value; });
+  IDS.forEach(function(k){ var e = $(k); if(!e) return; if(CHECKS[k]){ S[k] = e.checked; return; } S[k] = (e.type==='number'||e.type==='range') ? (e.value===''?'':+e.value) : e.value; });
 }
 function render(){
   var m = model(S), it = itinerary(S,m);
@@ -245,13 +285,20 @@ function render(){
   // itinerary
   try{ if(window.TravelWeather) window.TravelWeather.update(it, m, S); }catch(e){}
   $('days').innerHTML = it.days.map(function(d){
-    return '<li><div class="d">'+fmtD(d.date)+' \u00b7 '+d.title+(d.tag==='GAME'?'<span class="tag">GAME DAY</span>':'')+'</div>'+d.lines.map(function(l){ return '<div class="t">'+l+'</div>'; }).join('')+'</li>';
+    return '<li><div class="d">'+fmtD(d.date)+' \u00b7 '+d.title+(d.tag==='GAME'?'<span class="tag">GAME DAY</span>':'')+(d.tag==='DISNEY'?'<span class="tag tag-mk">DISNEY DAY</span>':'')+'</div>'+d.lines.map(function(l){ return '<div class="t">'+l+'</div>'; }).join('')+'</li>';
   }).join('');
   var sn = $('shapeNote');
   var msgs = [];
   if(!it.gameOK) msgs.push('Heads up: with these dates you would not be in Orlando on game night (Tue Dec 29). Arrive on or before Dec 29 and check out after it.');
   if(m.dEach===1) msgs.push('A 1-day drive is ~19 h of driving each way. It saves hotel money but is a very long day; the 2-day plan is the comfortable choice.');
   sn.hidden = !msgs.length; sn.className = 'banner'; sn.innerHTML = msgs.join('<br>');
+  var mn = $('mkNote');
+  if(mn){
+    mn.hidden = !(S.mkOn && !m.mkOK);
+    mn.innerHTML = 'The Magic Kingdom day (Mon Dec 28) is not a full Orlando day with these dates, so its costs are left out. Arrive by Sun Dec 27 and stay through Dec 29.';
+    var mf = $('mkFields'); if(mf) mf.classList.toggle('off', !m.mkActive);
+  }
+  renderDisney(m);
   var st = m.stop; $('stopWhy').innerHTML = '<b>'+st.name+':</b> '+st.why+' <i>'+st.hotel+'.</i>'; $('stopWhy').style.display = m.dEach===2 ? '' : 'none';
   $('coolerOut').textContent = (+S.coolerMeals).toFixed(1).replace('.0','')+' of 3';
   var RR = routeObj(S.routeChoice);
@@ -261,6 +308,49 @@ function render(){
     $('gasTable').innerHTML = '<table><tr><th>State</th><th class="n">Regular, $/gal</th>'+(hasMi?'<th class="n">Miles (one way)</th>':'')+'</tr>'+RR.gasByState.map(function(r){ return '<tr><td>'+r[0]+'</td><td class="n">'+r[1].toFixed(2)+'</td>'+(hasMi?'<td class="n">~'+r[2]+'</td>':'')+'</tr>'; }).join('')+'</table><p>'+RR.gasNote+'</p>';
   }
   celebrate();
+}
+function ul(a){ return '<ul>'+a.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>'; }
+function srcs(a){ return '<details class="est mk-src"><summary>Sources ('+a.length+')</summary><p>'+a.map(link).join(' \u00b7 ')+'</p></details>'; }
+function buildDisney(){
+  var D = T.disney, c = $('disney'); if(!c) return;
+  var tp = D.ticket.price, tx = tp*(1+D.taxRate);
+  c.innerHTML = '<h2><span class="ico">🏰</span>Magic Kingdom day: '+D.dateLabel+'</h2>'
+  + '<p class="mk-lead" id="mkLead"></p>'
+  + '<div class="btns"><button type="button" class="sec" id="mkToggle"></button></div>'
+  + '<div class="mk-sum" id="mkSum"></div>'
+  + '<div class="mk-grid">'
+  + '<div class="mk-box"><h3>🎟️ Tickets</h3><p><b>$'+tp+' per person</b> for a 1-day, 1-park Magic Kingdom ticket on '+D.ticket.date+' (ages 10+), before 6.5% tax: <b>$'+tx.toFixed(2)+' each, $'+(tx*4).toFixed(2)+' for four</b>. This is Disney\u2019s date-based peak price for Christmas week.</p>'
+  + '<p>A child who is still 9 on the day pays the child price (about $5 less, estimate). The budget counts all four at the adult price unless you enter a number in section 6.</p>'
+  + '<p><b>Is there a real discount?</b> Not on 1-day tickets. Undercover Tourist and Get Away Today discount multi-day tickets; for one day they cost $3 to $10 more than Disney. The one real saving is paying Disney with discounted Disney gift cards (Target Circle Card 5%, about $45 here; Costco about 10% when stocked).</p>'
+  + '<p>No park reservation is needed for a regular date-based ticket. Buy soon: Magic Kingdom 1-day tickets are already sold out for Dec 25 and Dec 31.</p>'
+  + srcs(D.ticket.src.concat(D.ticket.resellerSrc, D.ticket.giftSrc, D.ticket.noReservation)) + '</div>'
+  + '<div class="mk-box"><h3>⚡ Add-ons: worth it?</h3>'
+  + ul(['<b>Lightning Lane Multi Pass: skip.</b> $45 each on Dec 28 ($180 plus tax for four), tying Magic Kingdom\u2019s all-time high.',
+        '<b>Early Entry: not for you.</b> It is for Disney Resort hotel guests (30 minutes early). Arrive at opening instead.',
+        '<b>Extended evening hours: not at Magic Kingdom on Dec 28.</b> Resort guests only, and only EPCOT has them that night.',
+        '<b>Park hours:</b> '+D.hours+'.'])
+  + srcs(D.addons.src) + '</div>'
+  + '<div class="mk-box"><h3>🚗 Parking</h3><p><b>$35</b> standard for a car, tax included, at the Transportation and Ticket Center. You then take the monorail or ferry to the gate, so allow extra time. Parking is free only for Disney Resort hotel guests.</p>'
+  + '<p><b>Cheaper tricks?</b> None that work. Parking at Disney Springs is free, but there is no bus from Disney Springs to the theme parks, and since June 28, 2026 its resort buses and boats are limited to resort guests and people with dining reservations. A hotel shuttle or rideshare from downtown Orlando is unlikely to beat $35 for four (not checked).</p>'
+  + srcs(D.parking.src) + '</div>'
+  + '<div class="mk-box"><h3>🎒 Bag checklist</h3><p class="mk-h">Yes, bring</p>'+ul(D.bag.ok)+'<p class="mk-h">Leave behind</p>'+ul(D.bag.no)+srcs(D.bag.src)+'</div>'
+  + '<div class="mk-box"><h3>🥪 Food plan from home</h3>'+ul(D.food.plan)+'<p><b>Free water:</b> ask for a cup of ice water at any quick-service counter that sells fountain drinks, and use the drinking fountains. Bottled water is about $4.25.</p>'+srcs(D.food.src)+'</div>'
+  + '<div class="mk-box"><h3>👥 How crowded?</h3><p>'+D.crowd.text+'</p><p>Plan: breakfast first, be at the gate before opening, ride the headline attractions in the first 90 minutes, eat your packed lunch at midday while lines peak, and use free parades, decorations and the castle for the afternoon.</p>'+srcs(D.crowd.src)+'</div>'
+  + '</div>'
+  + '<h3 class="mk-h3">💡 Top money-saving tricks</h3><ol class="mk-tricks">'+D.tricks.map(function(t){ return '<li>'+t+'</li>'; }).join('')+'</ol>'
+  + '<p class="small">Disney facts checked '+D.checked+'. Prices change without notice, and ticket and Multi Pass prices are date-based. Unofficial fan planner; confirm everything at the Walt Disney World website before you pay.</p>';
+  $('mkToggle').addEventListener('click', function(){ var e = $('mkOn'); e.checked = !e.checked; e.dispatchEvent(new Event('input',{bubbles:true})); });
+}
+function renderDisney(m){
+  var lead = $('mkLead'), sum = $('mkSum'), tg = $('mkToggle'); if(!lead) return;
+  var on = !!S.mkOn;
+  tg.textContent = on ? 'Turn the Disney day off' : 'Add the Disney day to the budget';
+  if(!on){ lead.textContent = 'The Disney day is off, so no Disney costs are in the budget. The research below is here if you want it.'; sum.innerHTML = ''; return; }
+  if(!m.mkOK){ lead.textContent = 'With these dates Monday Dec 28 is not a full Orlando day, so Disney is left out of the budget.'; sum.innerHTML = ''; return; }
+  lead.textContent = 'Disney day in this plan, for '+m.trav+' travelers (change the numbers in section 6):';
+  var rows = [['Tickets (with tax)', m.tix], ['Parking', m.mkPark], ['Food (packed + in the park)', m.mkFood]];
+  if(m.ll > 0) rows.splice(1,0,['Lightning Lane Multi Pass', m.ll]);
+  sum.innerHTML = rows.map(function(r){ return '<div><span>'+r[0]+'</span><b>'+money(r[1])+'</b></div>'; }).join('') + '<div class="mk-tot"><span>Disney day total</span><b>'+money(m.mkTotal)+'</b></div>';
 }
 function buildStatic(){
   $('tips').innerHTML = T.tips.map(function(t){ return '<li>'+t+'</li>'; }).join('');
@@ -303,7 +393,7 @@ function celebrate(){
 }
 
 /* ---------- wire up ---------- */
-buildHeader(); buildInputs(); buildPresets(); buildStatic(); syncInputs();
+buildHeader(); buildInputs(); buildPresets(); buildStatic(); buildDisney(); syncInputs();
 $('inputs').addEventListener('input',function(e){
   var id = e.target.id;
   if(id==='vehicle'){ var v = T.vehicles.filter(function(x){return x.id===e.target.value;})[0]; if(v && v.mpg){ S.mpg = v.mpg; $('mpg').value = v.mpg; } }

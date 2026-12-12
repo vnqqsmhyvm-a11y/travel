@@ -72,7 +72,7 @@ function tripDays(it, m, S){
     }
     var dt = d.date;
     out.push({ date: isoOf(dt), wd: dt.toLocaleDateString('en-US',{weekday:'short'}), md: dt.toLocaleDateString('en-US',{month:'numeric',day:'numeric'}),
-      place: place, label: label, game: d.tag==='GAME' });
+      place: place, label: (d.tag==='DISNEY' && place==='orlando') ? 'Magic Kingdom' : label, game: d.tag==='GAME', mk: d.tag==='DISNEY' });
   });
   return out;
 }
@@ -113,9 +113,9 @@ function wxFor(day){
 }
 
 function chipHTML(day, w){
-  var cls = 'wx-chip' + (w.typical?' typical':'') + (day.game?' game':'');
+  var cls = 'wx-chip' + (w.typical?' typical':'') + (day.game?' game':'') + (day.mk?' mk':'');
   return '<button type="button" role="listitem" class="'+cls+'" data-k="'+day.date+'" aria-pressed="false" title="'+day.label+'">'
-    + '<span class="wd">'+day.wd+' '+day.md+(day.game?' 🏈':'')+'</span>'
+    + '<span class="wd">'+day.wd+' '+day.md+(day.game?' 🏈':'')+(day.mk?' 🏰':'')+'</span>'
     + '<span class="ic" aria-hidden="true">'+emoji(w.code)+'</span>'
     + '<span class="hl">'+r0(w.hi)+' <small>/ '+r0(w.lo)+'</small></span>'
     + '<span class="pl">'+day.label+'</span>'
@@ -128,6 +128,7 @@ function detailHTML(day, w){
   if(w.rain!=null) parts.push((w.typical?'rain on ':'rain ')+Math.round(w.rain)+'%'+(w.typical?' of past years':''));
   if(w.wind!=null) parts.push('wind up to '+Math.round(w.wind)+' mph');
   if(day.game && w.kick!=null) parts.push('🏈 kickoff 4:30 PM CT / 5:30 PM ET: ~'+Math.round(w.kick)+'°'+(w.kickRain!=null?' , '+Math.round(w.kickRain)+'% rain':''));
+  if(day.mk) parts.push('🏰 Magic Kingdom day: park open about 9 AM–10 PM, so dress for the cool morning and warm afternoon');
   parts.push(w.typical ? '<span class="wx-legend">typical for this date ('+w.years+'-yr avg); live forecast appears ~16 days out</span>' : '<span class="wx-legend">live forecast</span>');
   return parts.filter(Boolean).join(' · ');
 }
