@@ -16,7 +16,15 @@
 <button class="theme-toggle" type="button" aria-label="Toggle light/dark mode" title="Light/dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></button>
 <script>(function(){var d=document.documentElement,k='theme:travel';function set(t,save){d.setAttribute('data-theme',t);if(save)try{localStorage.setItem(k,t)}catch(e){}var m=document.querySelector('meta[name=theme-color]:not([media])');if(m&&window.__tc)m.content=window.__tc[t]||m.content}document.querySelectorAll('.theme-toggle').forEach(function(b){b.addEventListener('click',function(){set(d.getAttribute('data-theme')==='dark'?'light':'dark',true)})});try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(e){var s;try{s=localStorage.getItem(k)}catch(x){}if(!s)set(e.matches?'dark':'light')})}catch(e){}})()</script>
 <div class="wrap">
-<header class="top">
+<section class="bento" id="top" aria-label="Trip overview">
+<div class="tile tile-main">
+<div class="tm-copy">
+<p class="eyebrow">Travel Agent &middot; road-trip budget planner</p>
+<h1 id="title">Trip</h1>
+<p class="sub" id="subtitle"></p>
+<p class="tagline">Serious budget. Light-hearted planning.</p>
+<a class="tile-cta" href="#budget">Adjust the budget &darr;</a>
+</div>
 <svg class="pastry" viewBox="0 0 100 134" aria-hidden="true">
 <rect x="4" y="4" width="92" height="126" rx="12" fill="#e0a24d" stroke="#b9772c" stroke-width="3"/>
 <g fill="#c98a3d"><circle cx="14" cy="14" r="2"/><circle cx="50" cy="12" r="2"/><circle cx="86" cy="14" r="2"/><circle cx="12" cy="50" r="2"/><circle cx="88" cy="50" r="2"/><circle cx="12" cy="86" r="2"/><circle cx="88" cy="86" r="2"/><circle cx="14" cy="120" r="2"/><circle cx="50" cy="122" r="2"/><circle cx="86" cy="120" r="2"/></g>
@@ -26,17 +34,17 @@
 <circle cx="37" cy="72" r="3.5" fill="#5b2a3d"/><circle cx="63" cy="72" r="3.5" fill="#5b2a3d"/>
 <path d="M41 84 Q50 92 59 84" fill="none" stroke="#5b2a3d" stroke-width="3" stroke-linecap="round"/>
 </svg>
-<div class="hd">
-<p class="eyebrow">Travel Agent &middot; road-trip budget planner</p>
-<h1 id="title">Trip</h1>
-<p class="sub" id="subtitle"></p>
-<p class="tagline">Serious budget. Light-hearted planning.</p>
 </div>
-</header>
-<section class="card game" id="game"></section>
+<div class="tile tile-match" id="tileMatch"></div>
+<div class="tile tile-when" id="tileWhen"></div>
+<div class="tile tile-venue" id="tileVenue"></div>
+<div class="tile tile-count" id="tileCount"></div>
+<a class="tile tile-total" href="#budget"><span class="tl">Estimated trip total</span><span class="tv" id="heroTotal">$0</span><span class="ts" id="heroTotalSub"></span><span class="tlink">See the budget &darr;</span></a>
+</section>
+<p class="game-notes small" id="gameNotes"></p>
 <div class="layout">
 <main>
-<section class="card">
+<section class="card" id="budget">
 <h2><span class="ico">🎛️</span>Pick your toast level</h2>
 <div class="presets" id="presets"></div>
 <p class="small" id="presetNote"></p>

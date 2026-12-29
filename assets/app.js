@@ -132,7 +132,7 @@ function driveLine(from,to,mi,startCT,toET,driveH){
   return from+' \u2192 '+to+': about '+Math.round(mi).toLocaleString()+' mi, ~'+dh.toFixed(1)+' h of driving plus breaks. Leave ~'+clock(startCT)+' CT, arrive ~'+t+'.';
 }
 function itinerary(s,m){
-  var dep = parseD(s.depart), out = [], d = m.dEach, gameISO = T.game.date;
+  var dep = parseD(s.depart), out = [], d = m.dEach, gameISO = T.game ? T.game.date : '';
   var stopName = m.stop.name, a = dep, miles = m.miles, first = Math.min(m.stop.milesFromStart, miles-60), rest = miles-first;
   var R = routeObj(S.routeChoice), h1 = m.stop.hours || null, h2 = h1 ? Math.round(h1 * rest / first * 10) / 10 : null;
   var coast = (R.day2Stops && R.day2Stops.length) ? R.day2Stops : [];
@@ -180,7 +180,26 @@ function buildHeader(){
   $('subtitle').textContent = T.subtitle;
   document.title = T.title + ' \u00b7 Travel Agent';
   var g = T.game;
-  $('game').innerHTML = '<h2><span class="ico">🏈</span>The big game</h2><dl><dt>Matchup</dt><dd>'+g.name+'</dd><dt>Date</dt><dd>'+g.dateLabel+'</dd><dt>Kickoff</dt><dd>'+g.time+'</dd><dt>Venue</dt><dd>'+g.venue+'</dd><dt>TV</dt><dd>'+g.tv+'</dd></dl>'+countdown()+'<p class="small">Tickets are free for this plan. Sources (checked '+T.checked+'): '+g.sources.map(link).join(' \u00b7 ')+'</p>';
+  var hasGame = !!(g && g.name);
+  var bento = document.querySelector('.bento');
+  if(bento) bento.classList.toggle('no-game', !hasGame);
+  function tile(id,label,value,extra){ var e=$(id); if(!e) return; e.innerHTML = '<span class="tl">'+label+'</span><span class="tv">'+value+'</span>'+(extra?'<span class="ts">'+extra+'</span>':''); }
+  if(hasGame){
+    var teams = g.name.indexOf(':')>-1 ? g.name.split(':').slice(1).join(':').trim() : g.name;
+    var bowl = g.name.indexOf(':')>-1 ? g.name.split(':')[0].trim() : '';
+    tile('tileMatch','Matchup','🏈 '+teams,bowl);
+    tile('tileWhen','Date &amp; kickoff',g.dateLabel,g.time);
+    tile('tileVenue','Venue',g.venue,g.tv?'TV: '+g.tv:'');
+    var cd = countdown().replace(/<[^>]*>/g,'').trim();
+    tile('tileCount','Countdown', cd || '🏈 '+g.dateLabel, '');
+    var notes = $('gameNotes');
+    if(notes) notes.innerHTML = 'Tickets are free for this plan. Sources (checked '+T.checked+'): '+g.sources.map(link).join(' &middot; ');
+  } else {
+    var dflt = T.defaults || {};
+    tile('tileMatch','Route',(T.origin||'')+(T.destination?' &rarr; '+T.destination:''),'');
+    tile('tileWhen','Leaving',dflt.depart||'','');
+    var notes2 = $('gameNotes'); if(notes2) notes2.innerHTML = '';
+  }
   if(ids.length>1){
     var sel = el('select',{'aria-label':'Choose trip'}); ids.forEach(function(i){ var o = el('option',{value:i},TRIPS[i].title); if(i===tripId) o.selected = true; sel.appendChild(o); });
     sel.onchange = function(){ location.search = '?trip='+sel.value; };
@@ -272,6 +291,7 @@ function render(){
   $('total').textContent = money(m.total); $('miniTotal').textContent = money(m.total);
   var perDay = m.total / m.days;
   $('totalSub').textContent = money(m.total/m.trav)+' per traveler \u00b7 '+money(perDay)+' per day \u00b7 '+m.days+' days, '+(m.stopNights*1+m.n)+' hotel nights';
+  if($('heroTotal')){ $('heroTotal').textContent = money(m.total); $('heroTotalSub').textContent = $('totalSub').textContent; }
   var cats = m.cats.filter(function(c){ return c.v > 0.5; });
   $('stack').innerHTML = cats.map(function(c){ return '<i title="'+c.n+'" style="width:'+(c.v/m.total*100).toFixed(2)+'%;background:var('+CAT_COLORS[c.k]+')"></i>'; }).join('');
   var max = Math.max.apply(null,cats.map(function(c){return c.v;}).concat([1]));
@@ -357,7 +377,7 @@ function buildStatic(){
   $('sources').innerHTML = T.routes.map(function(r){ return '<li>Route ('+r.name+'): '+r.path+' '+r.note+'</li><li>Overnight hotels ('+r.name+'): '+r.hotelEst+' '+r.hotelSrc.map(link).join(' \u00b7 ')+'</li><li>Tolls ('+r.name+'): '+r.tollNote+' '+r.tollSources.map(link).join(' \u00b7 ')+'</li>'; }).join('')
     + '<li>Routing engines: '+T.routeSources.map(link).join(' \u00b7 ')+'</li>'
     + Object.keys(T.fields).map(function(k){ var f = T.fields[k]; if(k==='stopHotel'||k==='tolls') return ''; return f.src.length ? '<li>'+f.name+': '+f.src.map(link).join(' \u00b7 ')+'</li>' : '<li>'+f.name+': planning assumption (no source).</li>'; }).join('')
-    + '<li>Gas: '+T.gasSources.map(link).join(' \u00b7 ')+'</li><li>Game: '+T.game.sources.map(link).join(' \u00b7 ')+'</li>';
+    + '<li>Gas: '+T.gasSources.map(link).join(' \u00b7 ')+'</li>' + (T.game && T.game.sources ? '<li>Game: '+T.game.sources.map(link).join(' \u00b7 ')+'</li>' : '');
 }
 /* ---------- sprinkle burst ---------- */
 var COLORS = ['#ff7300','#d9c39a','#8c857a','#efe0c6','#ff9a47','#b9b1a4'];

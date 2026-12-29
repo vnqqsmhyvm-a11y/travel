@@ -179,3 +179,49 @@ footer{color:var(--muted);font-size:.82rem;margin-top:1.5rem}
 .mk-tricks{padding-left:1.2rem;margin:.2rem 0 .8rem}
 .mk-tricks li{margin:.4rem 0;font-size:.92rem}
 #disney{overflow-wrap:anywhere}
+
+/* Bento showcase hero (layout 07) */
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(6.2rem,auto);gap:.75rem;
+  margin:1.1rem 0 .5rem;padding-right:0}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:center;gap:.2rem;min-width:0;
+  background:var(--card);border:1px solid var(--edge);border-radius:var(--radius);padding:.85rem 1rem;
+  box-shadow:0 1px 2px rgba(43,41,38,.05),0 8px 22px rgba(43,41,38,.05);color:var(--ink);text-decoration:none}
+.tile .tl{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tile .tv{font-family:var(--head);font-weight:700;font-size:1.18rem;line-height:1.2;color:var(--charcoal);overflow-wrap:anywhere}
+.tile .ts{font-size:.86rem;color:var(--soft)}
+.tile-main{grid-column:span 2;grid-row:span 2;flex-direction:row;align-items:center;gap:1rem;padding:1.3rem 1.4rem;
+  background:linear-gradient(135deg,var(--card) 60%,rgba(255,115,0,.08))}
+.tile-main .tm-copy{flex:1 1 auto;min-width:0}
+.tile-main h1{font-family:var(--head);font-size:clamp(1.9rem,3.6vw,2.7rem);line-height:1.05;margin:0;letter-spacing:-.005em;color:var(--charcoal);font-weight:700}
+.tile-main .pastry{width:96px;height:128px;flex:0 0 auto}
+.tile-cta{display:inline-block;margin-top:.8rem;padding:.5rem .95rem;border-radius:999px;background:var(--charcoal);color:var(--bg);
+  font-weight:700;font-size:.9rem;text-decoration:none;border:2px solid var(--charcoal)}
+:root[data-theme=dark] .tile-cta{background:#ece7df;color:#1f1e1c;border-color:#ece7df}
+.tile-cta:hover{background:var(--accent-fill);border-color:var(--accent-fill);color:#1f1e1c}
+.tile-count{background:var(--warn-bg);border-color:var(--edge)}
+.tile-count .tv{color:var(--warn);font-size:1.25rem}
+.tile-total{background:var(--charcoal);border-color:var(--charcoal);grid-column:span 2}
+.tile-total .tl,.tile-total .ts{color:rgba(247,243,236,.78)}
+.tile-total .tv{color:#ff9a47;font-size:2rem;line-height:1.05}
+.tile-total .tlink{font-size:.8rem;color:#ffb877;font-weight:700;margin-top:.15rem}
+:root[data-theme=dark] .tile-total{background:#121110;border-color:#45413b}
+.tile-venue .tv{font-size:1.02rem}
+.game-notes{margin:.2rem .3rem 0}
+.bento.no-game .tile-venue,.bento.no-game .tile-count{display:none}
+.bento.no-game .tile-match,.bento.no-game .tile-when{grid-column:span 2}
+@media (min-width:761px){
+  .bento{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tile-match{grid-column:span 2}
+}
+@media (max-width:760px){
+  .bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}
+  .tile-main{grid-column:span 2;grid-row:auto;padding-top:3.4rem}
+  .tile-match{grid-column:span 2}
+  .tile-total{grid-column:span 2}
+  .tile-main .pastry{width:70px;height:94px}
+}
+@media (max-width:420px){
+  .tile-main{flex-direction:row}
+  .tile-main .pastry{width:58px;height:78px}
+  .tile .tv{font-size:1.05rem}
+}
